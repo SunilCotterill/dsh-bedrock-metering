@@ -20,6 +20,8 @@ describe('bundled table', () => {
     const rate = (model: string, region = 'us') => book({}, region).lookup('amazon-bedrock', model)?.price;
     assert.deepEqual(pick(rate('global.moonshotai.kimi-k3')), { input: 3, output: 15, cacheRead: 0.3, cacheWrite: 3.75 });
     assert.deepEqual(pick(rate('us.moonshotai.kimi-k3')), { input: 3.3, output: 16.5, cacheRead: 0.33, cacheWrite: 4.125 });
+    assert.deepEqual(pick(rate('global.moonshotai.kimi-k3.1')), { input: 4, output: 20, cacheRead: 0.2, cacheWrite: 5 });
+    assert.deepEqual(pick(rate('us.moonshotai.kimi-k3.1')), { input: 4.4, output: 22, cacheRead: 0.22, cacheWrite: 5.5 });
     assert.deepEqual(pick(rate('deepseek.v3.2')), { input: 0.62, output: 1.85, cacheRead: null, cacheWrite: null });
     assert.deepEqual(pick(rate('deepseek.v3.2', 'mumbai-saopaulo-jakarta-tokyo-stockholm')), { input: 0.74, output: 2.22, cacheRead: null, cacheWrite: null });
     assert.deepEqual(pick(rate('apac.deepseek.v3.1')), { input: 0.5974, output: 1.7304, cacheRead: null, cacheWrite: null });

@@ -4,8 +4,68 @@
   "unit": "per 1M tokens",
   "tier": "Standard on-demand",
   "sourceUrl": "https://aws.amazon.com/bedrock/pricing/",
-  "retrievedAt": "2026-10-28",
+  "retrievedAt": "2026-11-10",
   "rows": [
+    {
+      "key": "kimi-k3.1-global",
+      "name": "Kimi K3.1 Pro - Highspeed (Global CRIS)",
+      "modelIds": [
+        "global.moonshotai.kimi-k3.1"
+      ],
+      "region": "global",
+      "input": 4,
+      "output": 20,
+      "cacheRead": 0.2,
+      "cacheWrite": 5,
+      "verified": false,
+      "sourceUrl": "https://aws.amazon.com/bedrock/pricing/",
+      "retrievedAt": "2026-11-10",
+      "page": {
+        "section": "Moonshot AI",
+        "panel": "Kimi K3.1 Pro - Highspeed",
+        "row": "Global CRIS"
+      }
+    },
+    {
+      "key": "kimi-k3.1-us",
+      "name": "Kimi K3.1 Pro - Highspeed (US CRIS)",
+      "modelIds": [
+        "us.moonshotai.kimi-k3.1"
+      ],
+      "region": "us",
+      "input": 4.4,
+      "output": 22,
+      "cacheRead": 0.22,
+      "cacheWrite": 5.5,
+      "verified": false,
+      "sourceUrl": "https://aws.amazon.com/bedrock/pricing/",
+      "retrievedAt": "2026-11-10",
+      "page": {
+        "section": "Moonshot AI",
+        "panel": "Kimi K3.1 Pro - Highspeed",
+        "row": "US CRIS"
+      }
+    },
+    {
+      "key": "kimi-k3.1-in",
+      "name": "Kimi K3.1 Pro - Highspeed (IN CRIS)",
+      "modelIds": [
+        "in.moonshotai.kimi-k3.1"
+      ],
+      "region": "in",
+      "input": 4.4,
+      "output": 22,
+      "cacheRead": 0.22,
+      "cacheWrite": 5.5,
+      "verified": false,
+      "sourceUrl": "https://aws.amazon.com/bedrock/pricing/",
+      "retrievedAt": "2026-11-10",
+      "page": {
+        "section": "Moonshot AI",
+        "panel": "Kimi K3.1 Pro - Highspeed",
+        "row": "IN CRIS"
+      }
+    },
     {
       "key": "kimi-k3-global",
       "name": "Kimi 3 (Global CRIS)",
@@ -19,7 +79,7 @@
       "cacheWrite": 3.75,
       "verified": false,
       "sourceUrl": "https://aws.amazon.com/bedrock/pricing/",
-      "retrievedAt": "2026-10-28",
+      "retrievedAt": "2026-11-10",
       "page": {
         "section": "Moonshot AI",
         "panel": "Kimi 3",
@@ -39,7 +99,7 @@
       "cacheWrite": 4.125,
       "verified": false,
       "sourceUrl": "https://aws.amazon.com/bedrock/pricing/",
-      "retrievedAt": "2026-10-28",
+      "retrievedAt": "2026-11-10",
       "page": {
         "section": "Moonshot AI",
         "panel": "Kimi 3",
@@ -60,7 +120,7 @@
       "cacheWrite": null,
       "verified": false,
       "sourceUrl": "https://aws.amazon.com/bedrock/pricing/",
-      "retrievedAt": "2026-10-28",
+      "retrievedAt": "2026-11-10",
       "page": {
         "section": "Moonshot AI",
         "panel": "Kimi 2",
@@ -82,7 +142,7 @@
       "cacheWrite": null,
       "verified": false,
       "sourceUrl": "https://aws.amazon.com/bedrock/pricing/",
-      "retrievedAt": "2026-10-28",
+      "retrievedAt": "2026-11-10",
       "page": {
         "section": "Moonshot AI",
         "panel": "Kimi 2",
@@ -104,7 +164,7 @@
       "cacheWrite": null,
       "verified": false,
       "sourceUrl": "https://aws.amazon.com/bedrock/pricing/",
-      "retrievedAt": "2026-10-28",
+      "retrievedAt": "2026-11-10",
       "page": {
         "section": "DeepSeek",
         "panel": "Standard",
@@ -125,7 +185,7 @@
       "cacheWrite": null,
       "verified": false,
       "sourceUrl": "https://aws.amazon.com/bedrock/pricing/",
-      "retrievedAt": "2026-10-28",
+      "retrievedAt": "2026-11-10",
       "page": {
         "section": "DeepSeek",
         "panel": "Standard",
@@ -147,7 +207,7 @@
       "cacheWrite": null,
       "verified": false,
       "sourceUrl": "https://aws.amazon.com/bedrock/pricing/",
-      "retrievedAt": "2026-10-28",
+      "retrievedAt": "2026-11-10",
       "page": {
         "section": "DeepSeek",
         "panel": "Standard",
@@ -169,7 +229,7 @@
       "cacheWrite": null,
       "verified": false,
       "sourceUrl": "https://aws.amazon.com/bedrock/pricing/",
-      "retrievedAt": "2026-10-28",
+      "retrievedAt": "2026-11-10",
       "page": {
         "section": "DeepSeek",
         "panel": "Standard",
@@ -191,7 +251,7 @@
       "cacheWrite": null,
       "verified": false,
       "sourceUrl": "https://aws.amazon.com/bedrock/pricing/",
-      "retrievedAt": "2026-10-28",
+      "retrievedAt": "2026-11-10",
       "page": {
         "section": "DeepSeek",
         "panel": "Standard",
@@ -213,7 +273,7 @@
       "cacheWrite": null,
       "verified": false,
       "sourceUrl": "https://aws.amazon.com/bedrock/pricing/",
-      "retrievedAt": "2026-10-28",
+      "retrievedAt": "2026-11-10",
       "page": {
         "section": "DeepSeek",
         "panel": "Standard",

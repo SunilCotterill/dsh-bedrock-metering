@@ -30,7 +30,7 @@ runs no build step.
 **From the web UI.** Open **Plugins** in the sidebar, click **Add plugin**, paste
 
 ```text
-github:SunilCotterill/dsh-bedrock-metering#v0.2.2
+github:SunilCotterill/dsh-bedrock-metering#v0.2.3
 ```
 
 then click **Install** and, when it finishes, **Enable now** (closing the dialog instead leaves the
@@ -42,15 +42,15 @@ Run it for each dsh profile that reaches Bedrock (here the `web` and `headless` 
 `~/.dsh-local`; change `DSH_HOME` and `--profile` to match your setup):
 
 ```bash
-DSH_HOME=$HOME/.dsh-local npx -y @deepseek-ai/dsh@0.2.2-rc.1 plugin --profile web add "github:SunilCotterill/dsh-bedrock-metering#v0.2.2"
+DSH_HOME=$HOME/.dsh-local npx -y @deepseek-ai/dsh@0.2.2-rc.1 plugin --profile web add "github:SunilCotterill/dsh-bedrock-metering#v0.2.3"
 ```
 
 ```bash
-DSH_HOME=$HOME/.dsh-local npx -y @deepseek-ai/dsh@0.2.2-rc.1 plugin --profile headless add "github:SunilCotterill/dsh-bedrock-metering#v0.2.2"
+DSH_HOME=$HOME/.dsh-local npx -y @deepseek-ai/dsh@0.2.2-rc.1 plugin --profile headless add "github:SunilCotterill/dsh-bedrock-metering#v0.2.3"
 ```
 
 `dsh plugin` runs `pnpm add` in the profile directory, so any git spec pnpm accepts works. A tag
-can be moved, so to install exactly the code you reviewed, put a commit hash in place of `v0.2.2`. The package declares `dsh.bundle.patch`, so `add` also appends
+can be moved, so to install exactly the code you reviewed, put a commit hash in place of `v0.2.3`. The package declares `dsh.bundle.patch`, so `add` also appends
 `dsh-bedrock-metering` to the profile's bundle list, and its `cordis.patch.yml` inserts the
 `bedrock-metering` row with the defaults below. Restart dsh to load it (a running `dsh web` keeps
 its old tree), then check that startup printed no `skipping profile bundle` line and that the row
@@ -265,13 +265,21 @@ Durable session records (skipped by readers without this plugin, never model-vis
 ## Prices and the refresh script
 
 `prices/bedrock.json` holds Standard on-demand rates in USD per 1M tokens read from
-https://aws.amazon.com/bedrock/pricing/ on 2026-10-28. Every row is `verified: false`: the page
+https://aws.amazon.com/bedrock/pricing/ on 2026-11-10. Every row is `verified: false`: the page
 shows names, not model ids. The ids are inferred and cross-checked against the Bedrock catalog
-bundled with the harness's pi-ai 1.4.0 adapter, which agrees with the page rates. Confirm the
-`global.moonshotai.kimi-k3` row against an AWS bill line before trusting totals.
+bundled with the harness's pi-ai adapter (1.4.0; 1.5.1 for the Kimi K3.1 rows), which agrees with
+the page rates; the `in.` K3.1 id comes from AWS's model card, since pi-ai lists only the global
+and US ones. Confirm the `global.moonshotai.kimi-k3` row against an AWS bill line before trusting
+totals.
+
+Kimi K3.1 on Bedrock is Moonshot's K3.1 Pro Highspeed tier, and it needs pi-ai 1.5.1 or later in
+the harness's install to appear in the model list (see [Kimi K3.1](#kimi-k31)).
 
 | Key | Model ids | Input | Output | Cache read | Cache write |
 |---|---|---|---|---|---|
+| kimi-k3.1-global | `global.moonshotai.kimi-k3.1` | 4.00 | 20.00 | 0.20 | 5.00 |
+| kimi-k3.1-us | `us.moonshotai.kimi-k3.1` | 4.40 | 22.00 | 0.22 | 5.50 |
+| kimi-k3.1-in | `in.moonshotai.kimi-k3.1` | 4.40 | 22.00 | 0.22 | 5.50 |
 | kimi-k3-global | `global.moonshotai.kimi-k3` | 3.00 | 15.00 | 0.30 | 3.75 |
 | kimi-k3-us | `us.moonshotai.kimi-k3` | 3.30 | 16.50 | 0.33 | 4.125 |
 | kimi-k2-thinking-us | `moonshot.kimi-k2-thinking`, `us.moonshotai.kimi-k2-thinking` | 0.60 | 2.50 | n/a | n/a |
@@ -299,7 +307,27 @@ The script fetches the page, parses its server-rendered tables, resolves the cli
 cell each row names in its `page` field (section, tab panel, row name, region), and prints rate
 changes, rows it could not find (exit 1), new rows in the same tab panels, and the full table.
 `--write` rewrites the rates and `retrievedAt`; rows stay `verified: false`. `--html` and `--feed`
-take saved copies for offline runs. Run on 2026-10-28 it matched all 10 rows with no changes.
+take saved copies for offline runs. Run on 2026-10-28 it matched all 10 rows with no changes; on
+2026-11-10 it matched those 10 again, unchanged, plus the 3 new Kimi K3.1 rows.
+
+### Kimi K3.1
+
+The harness lists Bedrock models from the catalog in its pi-ai dependency, not from AWS, and npx
+reuses its cached install until dsh itself publishes a new version, so an install made before
+pi-ai 1.5.1 (2026-11-09) never shows K3.1. Stop dsh, clear its npx cache entry, and start it again
+so npx installs afresh. On npm 11.2 or later:
+
+```bash
+npm cache npx ls | grep '@deepseek-ai/dsh' | cut -d: -f1 | while read -r key; do npm cache npx rm "$key"; done
+```
+
+On older npm (Node 22 ships 10.9):
+
+```bash
+for d in "$(npm config get cache)"/_npx/*/; do grep -q '"@deepseek-ai/dsh' "$d/package.json" 2>/dev/null && rm -rf "$d"; done
+```
+
+Bare `npm cache npx rm` with no key clears every npx entry, not only the harness's.
 
 ## Verified behaviours (M0 on 0.2.1-rc.2, re-checked on 0.2.1-rc.5 and 0.2.2-rc.1)
 
