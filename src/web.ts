@@ -1,5 +1,5 @@
 /**
- * Web surface: a status route behind the browser-trust fence, read by the
+ * Web surface: an authenticated status route, read by the
  * composer budget pill in `client/budget-pill.js`. The route returns display
  * text as well as numbers, so the browser bundle stays a thin renderer.
  * @module dsh-bedrock-metering/web
@@ -94,28 +94,16 @@ export function budgetStatus(summary: WindowSummary, verdict: Verdict, config: B
 
 /** The web composition's route carrier, typed locally (its package is not a dependency). */
 interface WebServerLike {
-  register(route: { kind: 'exact'; path: string; handler: (req: IncomingMessage, res: ServerResponse) => void }): () => void;
-}
-
-/** The web composition's browser-trust fence, typed locally. */
-interface ConnectionLike {
-  requestRejection(request: IncomingMessage): number | undefined;
+  register(route: { kind: 'exact'; path: string; auth: 'required'; handler: (req: IncomingMessage, res: ServerResponse) => void }): () => void;
 }
 
 /**
- * Answer one status request.
+ * Answer one status request the web server has already authenticated.
  * @param runtime - shared metering state.
- * @param connection - trust fence; an untrusted or unauthenticated request gets its status code and no body.
  * @param req - the request.
  * @param res - the response.
  */
-export function handleStatus(runtime: MeteringRuntime, connection: ConnectionLike, req: IncomingMessage, res: ServerResponse): void {
-  const rejection = connection.requestRejection(req);
-  if (rejection !== undefined) {
-    res.statusCode = rejection;
-    res.end();
-    return;
-  }
+export function handleStatus(runtime: MeteringRuntime, req: IncomingMessage, res: ServerResponse): void {
   if (req.method !== 'GET') {
     res.statusCode = 405;
     res.setHeader('allow', 'GET');
@@ -131,19 +119,20 @@ export function handleStatus(runtime: MeteringRuntime, connection: ConnectionLik
 }
 
 /**
- * Mount the status route while the web server and its trust fence exist
- * (the web profile); headless has neither, so nothing is mounted there.
+ * Mount the status route while the web server exists (the web profile);
+ * headless has none, so nothing is mounted there. `auth: 'required'` makes the
+ * server refuse an unauthenticated or untrusted request before the handler runs.
  * @param ctx - plugin context.
  * @param runtime - shared metering state.
  */
 export function installStatusRoute(ctx: Context, runtime: MeteringRuntime): void {
-  ctx.inject(['webServer', 'connection'], (webCtx) => {
+  ctx.inject(['webServer'], (webCtx) => {
     const webServer = webCtx.get('webServer') as WebServerLike;
-    const connection = webCtx.get('connection') as ConnectionLike;
     webCtx.effect(() => webServer.register({
       kind: 'exact',
       path: STATUS_PATH,
-      handler: (req, res) => handleStatus(runtime, connection, req, res),
+      auth: 'required',
+      handler: (req, res) => handleStatus(runtime, req, res),
     }), 'bedrock-metering: status route');
   });
 }

@@ -203,7 +203,10 @@ export class MeteringRuntime {
     if (!this.isMetered(options.provider)) return;
     if (this.config.meter.unpricedModel === 'block' && this.prices.lookup(options.provider, options.model) === undefined) {
       this.refuse(options, attempt);
-      throw new LlmError(`bedrock-metering: no price for ${options.provider}/${options.model}; add it under prices in the profile patch`, UNPRICED_MODEL);
+      throw LlmError.fromFailure({
+        message: `bedrock-metering: no price for ${options.provider}/${options.model}; add it under prices in the profile patch`,
+        code: UNPRICED_MODEL,
+      });
     }
     const { summary, verdict } = this.current(options.sessionId);
     if (!verdict.stop) return;
@@ -215,7 +218,7 @@ export class MeteringRuntime {
       model: options.model,
       ...options.purpose === undefined ? {} : { purpose: options.purpose },
     });
-    throw new LlmError(`budget ${stopText(summary, this.config.budget)}`, BUDGET_EXCEEDED);
+    throw LlmError.fromFailure({ message: `budget ${stopText(summary, this.config.budget)}`, code: BUDGET_EXCEEDED });
   }
 
   /**

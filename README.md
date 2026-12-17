@@ -1,6 +1,6 @@
 # dsh-bedrock-metering
 
-A local DeepSeek Harness (dsh 0.2.1-rc.2 through 0.2.2) plugin that meters every model call, prices it with
+A local DeepSeek Harness (dsh 0.3.0) plugin that meters every model call, prices it with
 published Amazon Bedrock on-demand rates, shows what each conversation has spent, warns as a
 conversation approaches its budget, and stops the agent once that conversation's budget is spent.
 
@@ -30,7 +30,7 @@ runs no build step.
 **From the web UI.** Open **Plugins** in the sidebar, click **Add plugin**, paste
 
 ```text
-github:SunilCotterill/dsh-bedrock-metering#v0.2.3
+github:SunilCotterill/dsh-bedrock-metering#v0.3.0
 ```
 
 then click **Install** and, when it finishes, **Enable now** (closing the dialog instead leaves the
@@ -42,22 +42,22 @@ Run it for each dsh profile that reaches Bedrock (here the `web` and `headless` 
 `~/.dsh-local`; change `DSH_HOME` and `--profile` to match your setup):
 
 ```bash
-DSH_HOME=$HOME/.dsh-local npx -y @deepseek-ai/dsh@0.2.2-rc.1 plugin --profile web add "github:SunilCotterill/dsh-bedrock-metering#v0.2.3"
+DSH_HOME=$HOME/.dsh-local npx -y @deepseek-ai/dsh@0.3.0-rc.3 plugin --profile web add "github:SunilCotterill/dsh-bedrock-metering#v0.3.0"
 ```
 
 ```bash
-DSH_HOME=$HOME/.dsh-local npx -y @deepseek-ai/dsh@0.2.2-rc.1 plugin --profile headless add "github:SunilCotterill/dsh-bedrock-metering#v0.2.3"
+DSH_HOME=$HOME/.dsh-local npx -y @deepseek-ai/dsh@0.3.0-rc.3 plugin --profile headless add "github:SunilCotterill/dsh-bedrock-metering#v0.3.0"
 ```
 
 `dsh plugin` runs `pnpm add` in the profile directory, so any git spec pnpm accepts works. A tag
-can be moved, so to install exactly the code you reviewed, put a commit hash in place of `v0.2.3`. The package declares `dsh.bundle.patch`, so `add` also appends
+can be moved, so to install exactly the code you reviewed, put a commit hash in place of `v0.3.0`. The package declares `dsh.bundle.patch`, so `add` also appends
 `dsh-bedrock-metering` to the profile's bundle list, and its `cordis.patch.yml` inserts the
 `bedrock-metering` row with the defaults below. Restart dsh to load it (a running `dsh web` keeps
 its old tree), then check that startup printed no `skipping profile bundle` line and that the row
 is in the composed tree:
 
 ```bash
-DSH_HOME=$HOME/.dsh-local npx -y @deepseek-ai/dsh@0.2.2-rc.1 --profile web --dump-config | grep -A3 bedrock-metering
+DSH_HOME=$HOME/.dsh-local npx -y @deepseek-ai/dsh@0.3.0-rc.3 --profile web --dump-config | grep -A3 bedrock-metering
 ```
 
 pnpm's `Issues with peer dependencies found` warning during `add` is expected: dsh supplies the
@@ -82,22 +82,22 @@ Before you rely on it:
   a daily limit, set `window: day` and your `limitUsd` in the profile patch (see Configuration).
 - **Prices are estimates** until the Kimi K3 row has been checked against an AWS bill (see Prices).
 
-**Harness versions.** The plugin accepts any dsh from 0.2.1-rc.2 up to and including the final
-0.2.2 (peer range `>=0.2.1-rc.2 <0.2.3-0`). It was built on 0.2.1-rc.2 and checked on 0.2.1-rc.5
-and 0.2.2-rc.1. Releases up to 0.2.1 accept only 0.2.1 candidates, so on dsh 0.2.2 upgrade the
-plugin to 0.2.2 or later. A plain `npx -y @deepseek-ai/dsh` fetches whatever dsh was published
-last, and once that is 0.2.3 or later, dsh skips the plugin at startup with
-`… dsh-bedrock-metering@… is incompatible with dsh …`. Metering and the budget stop are then off.
-So launch a pinned version, the same one for the whole team:
+**Harness versions.** The plugin accepts dsh 0.3.0 candidates from 0.3.0-rc.3 up to and including
+the final 0.3.0 (peer range `>=0.3.0-rc.3 <0.3.1-0`). It was built and checked on 0.3.0-rc.3, which
+itself needs Node 24.22.3 or later in the 24 line, or 26.13.1 or later. dsh 0.3.0 moved APIs the
+plugin uses, so no release covers both lines: on dsh 0.2.1 or 0.2.2, stay on plugin `v0.2.3`.
+A plain `npx -y @deepseek-ai/dsh` fetches whatever dsh was published last, and once that is 0.3.1 or
+later, dsh skips the plugin at startup with `… dsh-bedrock-metering@… is incompatible with dsh …`.
+Metering and the budget stop are then off. So launch a pinned version, the same one for the whole team:
 
 ```bash
-DSH_HOME=$HOME/.dsh-local npx -y @deepseek-ai/dsh@0.2.2-rc.1 web
+DSH_HOME=$HOME/.dsh-local npx -y @deepseek-ai/dsh@0.3.0-rc.3 web
 ```
 
-Move the pin to a newer dsh only together with a plugin release whose peer range covers it. dsh
-0.2.2 also offers `dsh plugin allow-version`, which loads one plugin version on one dsh version
-outside its range. That runs the plugin on a harness it was never checked on, so prefer a plugin
-release.
+Move the pin to a newer dsh only together with a plugin release whose peer range covers it. dsh also
+offers `dsh plugin allow-version`, which loads one plugin version on one dsh version outside its
+range. That runs the plugin on a harness it was never checked on (0.2.3 on dsh 0.3.0 fails at
+import), so prefer a plugin release.
 
 ## Configuration
 
@@ -208,9 +208,9 @@ stopped, how to continue. Under a
 `day` or `month` window the label is the window's spend and the hover text adds the reset time.
 The pill reads `GET /bedrock-metering/status?session=<id>` every 10 seconds and when the window
 regains focus, so new spend or a `/budget override` shows up within about 10 seconds. The composer
-slot is session-scoped, so dsh hands the pill the conversation's session id. The route sits behind the web UI's
-browser-trust check (an untrusted request gets the check's status code and no body) and is mounted
-only where the web server runs. The browser half is `client/budget-pill.js`, hand-written in dsh's
+slot is session-scoped, so dsh hands the pill the conversation's session id. The route is registered
+with `auth: 'required'`, so dsh's web server refuses an unauthenticated (401) or cross-origin (403)
+request before the plugin sees it, and it is mounted only where the web server runs. The browser half is `client/budget-pill.js`, hand-written in dsh's
 client module format with React supplied by the shell, so the package needs no bundler.
 
 ## The `/budget` command
@@ -415,6 +415,21 @@ then `$0.0564 · stopped` in red. The blocked fourth prompt again showed only "C
 through, leaving the pill amber at `$0.0705`. The 93 unit tests pass against the 0.2.2-rc.1 and the
 0.2.1-rc.5 dev copies.
 
+dsh 0.3.0-rc.3 (2026-12-17, plugin 0.3.0, Node 24.24.0, fresh scratch `DSH_HOME`, the same kind of
+mock behind the real pi-ai adapter). 0.2.3 was refused at `plugin add`; 0.3.0 installed with `file:`
+into `headless` and `web`. Four things had moved: `appendPluginRecord` to `dsh-session-store`,
+`CommandDefinitionId` to the `dsh-commands` root, error codes of the plugin's own to
+`LlmError.fromFailure`, and the connection service's `requestRejection` check into the web server's
+route `auth`. In headless with a conversation window at `limitUsd: 0.05`, the loop and
+`session-title` calls were priced at `$0.0168` each (2000 input + 340 output + 10000 cache-read
+tokens at 4/20/0.20), a resumed session stopped on its third run with exit 1 and no model request, a
+new conversation started at $0, `unpricedModel: block` ended the turn with `BUDGET_UNPRICED_MODEL`
+and no model request, and a subagent's row carried the parent's `conversation`. The stopped session,
+with `warning` and `stop` records in its log, resumed once the limit was raised. In a browser the
+pill went from `$0.00` to `$0.0336` in amber to `$0.0504 · stopped` in red, the blocked prompt again
+showed only "Completed in 1s", and `/budget status` and `/budget override 5` worked. The status route
+answered 401 without a session and 403 to a foreign `Origin` or `Host`. The 93 unit tests pass.
+
 ## Development
 
 ```bash
@@ -428,8 +443,8 @@ pnpm test
 `pnpm test` compiles `src/` to `lib/` with `tsc` (TypeScript 7), type-checks the tests, and runs the
 `node:test` suites in `test/` (pricing, conversation and calendar windows and thresholds, ledger
 replay, hooks and the command, the status route and the browser pill) directly from TypeScript. The harness packages are `devDependencies` for types and tests
-and `peerDependencies` at runtime. The dev copies are pinned (0.2.2-rc.1) so tests run against a known
-version, and the peers are a range (`>=0.2.1-rc.2 <0.2.3-0`) so dsh accepts 0.2.1 and 0.2.2 candidates.
+and `peerDependencies` at runtime. The dev copies are pinned (0.3.0-rc.3) so tests run against a known
+version, and the peers are a range (`>=0.3.0-rc.3 <0.3.1-0`) so dsh accepts later 0.3.0 candidates.
 
 Modules: `src/index.ts` (config schema, wiring), `src/pricing.ts`, `src/ledger.ts`, `src/budget.ts`
 (pure, clock-injected), `src/runtime.ts` (shared per-process state and side effects),
@@ -442,7 +457,7 @@ copies only the published files (`lib/`, `client/`, `prices/`, `scripts/`, `cord
 `package.json`, this README, `LICENSE`), so run `pnpm build` and the `add` again after each change:
 
 ```bash
-DSH_HOME=$HOME/.dsh-local npx -y @deepseek-ai/dsh@0.2.2-rc.1 plugin --profile web add "file:$PWD"
+DSH_HOME=$HOME/.dsh-local npx -y @deepseek-ai/dsh@0.3.0-rc.3 plugin --profile web add "file:$PWD"
 ```
 
 ### Releasing

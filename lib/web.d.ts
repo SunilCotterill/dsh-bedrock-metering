@@ -1,5 +1,5 @@
 /**
- * Web surface: a status route behind the browser-trust fence, read by the
+ * Web surface: an authenticated status route, read by the
  * composer budget pill in `client/budget-pill.js`. The route returns display
  * text as well as numbers, so the browser bundle stays a thin renderer.
  * @module dsh-bedrock-metering/web
@@ -44,23 +44,18 @@ export declare function statusLevel(verdict: Verdict, config: BudgetConfig): Sta
  * @returns the JSON body.
  */
 export declare function budgetStatus(summary: WindowSummary, verdict: Verdict, config: BudgetConfig): BudgetStatus;
-/** The web composition's browser-trust fence, typed locally. */
-interface ConnectionLike {
-    requestRejection(request: IncomingMessage): number | undefined;
-}
 /**
- * Answer one status request.
+ * Answer one status request the web server has already authenticated.
  * @param runtime - shared metering state.
- * @param connection - trust fence; an untrusted or unauthenticated request gets its status code and no body.
  * @param req - the request.
  * @param res - the response.
  */
-export declare function handleStatus(runtime: MeteringRuntime, connection: ConnectionLike, req: IncomingMessage, res: ServerResponse): void;
+export declare function handleStatus(runtime: MeteringRuntime, req: IncomingMessage, res: ServerResponse): void;
 /**
- * Mount the status route while the web server and its trust fence exist
- * (the web profile); headless has neither, so nothing is mounted there.
+ * Mount the status route while the web server exists (the web profile);
+ * headless has none, so nothing is mounted there. `auth: 'required'` makes the
+ * server refuse an unauthenticated or untrusted request before the handler runs.
  * @param ctx - plugin context.
  * @param runtime - shared metering state.
  */
 export declare function installStatusRoute(ctx: Context, runtime: MeteringRuntime): void;
-export {};

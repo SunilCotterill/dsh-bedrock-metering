@@ -8,7 +8,7 @@ import { randomUUID } from 'node:crypto';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import type { Context } from '@deepseek-ai/cordis';
-import { CommandDefinitionId } from '@deepseek-ai/dsh-commands/brand';
+import { CommandDefinitionId } from '@deepseek-ai/dsh-commands';
 import type { SessionId } from '@deepseek-ai/dsh-session';
 import z from '@deepseek-ai/schemastery';
 import { commandDescription, handleBudgetCommand } from './command.ts';

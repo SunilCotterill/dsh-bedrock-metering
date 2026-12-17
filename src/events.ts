@@ -8,7 +8,7 @@
  * without this plugin skips them; none enters the model-visible surface.
  * @module dsh-bedrock-metering/events
  */
-import { appendPluginRecord } from '@deepseek-ai/dsh-session';
+import { appendPluginRecord } from '@deepseek-ai/dsh-session-store';
 import type { Session } from '@deepseek-ai/dsh-session';
 import type { ContextFormed } from '@deepseek-ai/dsh-llm';
 import type { BudgetWindow } from './budget.ts';

@@ -6,7 +6,11 @@ import { after, describe, it } from 'node:test';
 import type { Agent } from '@deepseek-ai/dsh-agent';
 import { LlmError } from '@deepseek-ai/dsh-llm';
 import type { GenerateOptions, StreamChunk } from '@deepseek-ai/dsh-llm';
-import { Session, SESSION_FORMAT_VERSION, SessionId, SessionSeq } from '@deepseek-ai/dsh-session';
+import { checkSessionLog, SESSION_FORMAT_VERSION, SessionId, SessionSeq } from '@deepseek-ai/dsh-session';
+import type { Session, SessionHeader } from '@deepseek-ai/dsh-session';
+import { ArraySessionData } from '@deepseek-ai/dsh-session-data';
+import type { SessionDataService } from '@deepseek-ai/dsh-session-data';
+import { Session as StoredSession } from '@deepseek-ai/dsh-session-store';
 import { handleBudgetCommand } from '../src/command.ts';
 import { preStepListener, streamListener } from '../src/hooks.ts';
 import { loadBundledTable } from '../src/pricing.ts';
@@ -36,11 +40,13 @@ function setup(budget: Partial<MeteringConfig['budget']> = {}, meter: Partial<Me
    * (with `fork`) a user fork, whose header names its source without `origin`.
    */
   const addAgent = (id: string, parent?: string, fork = false) => {
-    const header: Parameters<typeof Session.create>[2] = parent === undefined ? undefined : {
+    const header: SessionHeader = {
       version: SESSION_FORMAT_VERSION, id: SessionId(id), createdAt: 0, isSeeded: false,
-      parentSession: SessionId(parent), ...fork ? {} : { origin: 'subagent' as const, delegationDepth: 1 },
+      ...parent === undefined ? {} : { parentSession: SessionId(parent), ...fork ? {} : { origin: 'subagent' as const, delegationDepth: 1 } },
     };
-    const session = Session.create(SessionId(id), undefined, header);
+    // No request was logged, so `requestHeader()` finds no stored state, as before a session's first step.
+    const data = new ArraySessionData(checkSessionLog(header.id, header, undefined, undefined, 'snapshot'), { getState: () => undefined } as unknown as SessionDataService);
+    const session: Session = StoredSession.fromData(data, { mode: 'create' });
     const agent = {
       id: session.id,
       session,

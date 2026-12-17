@@ -6,12 +6,13 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { runInNewContext } from 'node:vm';
 import { after, describe, it } from 'node:test';
+import type { Context } from '@deepseek-ai/cordis';
 import { evaluate, summarize } from '../src/budget.ts';
 import type { BudgetConfig } from '../src/budget.ts';
 import type { HeldRow, LedgerRow } from '../src/ledger.ts';
 import { loadBundledTable } from '../src/pricing.ts';
 import { MeteringRuntime } from '../src/runtime.ts';
-import { budgetStatus, handleStatus, statusLevel } from '../src/web.ts';
+import { budgetStatus, handleStatus, installStatusRoute, STATUS_PATH, statusLevel } from '../src/web.ts';
 
 const daily: BudgetConfig = { window: 'day', limitUsd: 50, warnAt: [0.8, 0.95], stopAt: 1 };
 const perConversation: BudgetConfig = { ...daily, window: 'session' };
@@ -136,10 +137,10 @@ describe('status route', () => {
     session: () => undefined, agent: () => undefined, home: '/h', profile: 'web',
   }, loadBundledTable());
 
-  function call(method: string, rejection?: number) {
+  function call(method: string) {
     const headers: Record<string, string> = {};
     const res = { statusCode: 0, body: '', setHeader: (k: string, v: string) => { headers[k] = v; }, end: (body = '') => { res.body = body; } };
-    handleStatus(runtime, { requestRejection: () => rejection }, { method, url: '/bedrock-metering/status?session=s1' } as IncomingMessage, res as unknown as ServerResponse);
+    handleStatus(runtime, { method, url: '/bedrock-metering/status?session=s1' } as IncomingMessage, res as unknown as ServerResponse);
     return { ...res, headers };
   }
 
@@ -157,7 +158,7 @@ describe('status route', () => {
     }
     const get = (url: string) => {
       const res = { statusCode: 0, body: '', setHeader: () => {}, end: (body = '') => { res.body = body; } };
-      handleStatus(conversation, { requestRejection: () => undefined }, { method: 'GET', url } as IncomingMessage, res as unknown as ServerResponse);
+      handleStatus(conversation, { method: 'GET', url } as IncomingMessage, res as unknown as ServerResponse);
       return JSON.parse(res.body) as { label: string; level: string };
     };
     conversation.ledger.append({ ...held(0.27, { session: 'child-of-s1', conversation: 's1' }).row, attempt: 'child' } as LedgerRow);
@@ -170,10 +171,17 @@ describe('status route', () => {
     assert.equal(get('/bedrock-metering/status').label, '$0.00');
   });
 
-  it('answers untrusted requests with the fence status and no body', () => {
-    const res = call('GET', 403);
-    assert.equal(res.statusCode, 403);
-    assert.equal(res.body, '');
+  it('registers as an authenticated route, so the web server refuses untrusted requests', () => {
+    const routes: { path: string; auth: string }[] = [];
+    const webCtx = {
+      get: () => ({ register: (route: { path: string; auth: string }) => { routes.push(route); return () => {}; } }),
+      effect: (register: () => unknown) => register(),
+    };
+    const injected: string[][] = [];
+    const ctx = { inject: (services: string[], callback: (ctx: unknown) => void) => { injected.push(services); callback(webCtx); } };
+    installStatusRoute(ctx as unknown as Context, runtime);
+    assert.deepEqual(injected, [['webServer']]);
+    assert.deepEqual(routes.map(({ path, auth }) => ({ path, auth })), [{ path: STATUS_PATH, auth: 'required' }]);
   });
 
   it('refuses other methods', () => {
